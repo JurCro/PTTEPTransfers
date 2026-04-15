@@ -1,0 +1,224 @@
+<mvc:View 
+	xmlns:commons="sap.ui.commons" 
+	xmlns:core="sap.ui.core"
+	xmlns:mvc="sap.ui.core.mvc" 
+	xmlns:form="sap.ui.layout.form" 
+	xmlns:l="sap.ui.layout"
+	xmlns:smartFilterBar="sap.ui.comp.smartfilterbar"
+	xmlns:smartTable="sap.ui.comp.smarttable"
+	xmlns:sfi="sap.ui.comp.smartfield" 
+	xmlns:sfo="sap.ui.comp.smartform" 
+	xmlns="sap.ui.table"
+	xmlns:template="http://schemas.sap.com/sapui5/extension/sap.ui.core.template/1" 
+	xmlns:uxap="sap.uxap" 
+	xmlns:m="sap.m"
+	xmlns:viz="sap.viz.ui5.controls" 
+    xmlns:viz.data="sap.viz.ui5.data"
+	xmlns:viz.feeds="sap.viz.ui5.controls.common.feeds"
+	controllerName="zcmmdtransferappxfer.ext.controller.FetchMessageView" id="downloadButton">
+	<!--<m:Button text="Download" press="onDownload" id="downloadButtonFragment"/>-->
+
+	<!-- === SUMMARY CARDS PANEL === -->
+	<m:Panel headerText="Transfer Summary" expandable="true" expanded="false" class="sapUiTinyMargin" id="summaryPanel">
+		<m:HBox fitContainer="true" justifyContent="Start" wrap="Wrap" items="{/TransferReport/Summaries/Summary}" id="summaryHBox">
+			<m:GenericTile 
+				class="sapUiTinyMarginBegin sapUiTinyMarginTop tileLayout"
+				header="{Label}" 
+				subheader=""
+				frameType="OneByHalf"
+				id="genericTileId">
+				<m:TileContent id="tileContent">
+					<m:NumericContent 
+						value="{Value}" 
+						icon="sap-icon://line-charts" 
+						valueColor="Good"
+						withMargin="false"
+						id="numberiContentId" />
+				</m:TileContent>
+			</m:GenericTile>
+		</m:HBox>
+	</m:Panel>
+
+	<!-- === OBJECT COUNTS PIE CHARTS PANEL ===
+	<m:Panel headerText="Statistics by System" expandable="true" expanded="false" class="sapUiTinyMargin" id="objectCountsPanel">
+		<m:VBox id="pieContainer" fitContainer="true"/>
+	</m:Panel> -->
+
+	<!-- use this to make the table occupy the available screen height -->
+	<Table id="table"
+		rows="{/TransferObjects}"
+		selectionMode="None"
+		enableSelectAll="false"
+		enableBusyIndicator="true"
+		visibleRowCount="10"
+    	visibleRowCountMode="Fixed"
+		threshold="20">
+		<extension>
+			<m:OverflowToolbar style="Clear">
+
+				<m:Title id="title" text="Transfer Report"/>
+				<m:Title id="tableCount" text="(0)"/>
+
+				<m:ToolbarSpacer/>
+
+				<m:ToggleButton
+					icon="sap-icon://message-error"
+					text="Exceptions"
+					type="Reject"
+					tooltip="Show only Exception messages"
+					press=".toggleMessageTypeFilter"
+					pressed="{ui>/filterException}"/>
+
+				<m:ToggleButton
+					icon="sap-icon://message-error"
+					text="Errors"
+					type="Reject"
+					tooltip="Show only Error messages"
+					press=".toggleMessageTypeFilter"
+					pressed="{ui>/filterError}"/>
+
+				<m:ToggleButton
+					icon="sap-icon://message-warning"
+					text="Warnings"
+					type="Attention"
+					tooltip="Show only Warning messages"
+					press=".toggleMessageTypeFilter"
+					pressed="{ui>/filterWarning}"/>
+
+				<m:ToggleButton
+					icon="sap-icon://message-information"
+					text="Informations"
+					type="Accept"
+					tooltip="Show only Information messages"
+					press=".toggleMessageTypeFilter"
+					pressed="{ui>/filterInformation}"/>
+
+				<m:ToolbarSeparator/>
+
+				<m:Button
+					icon="sap-icon://sort"
+					text= "Clear Sorting"
+					tooltip="Clear Sorting"
+					press=".onClearSorting"/>
+
+				<m:Button
+					icon="sap-icon://decline"
+					text="Clear Filters"
+					tooltip="Clear all filters"
+					press=".onClearAllFilters"/>
+
+				<m:ToolbarSeparator/>
+
+				<m:SearchField
+					placeholder="Global Search"
+					value="{ui>/globalFilter}"
+					search=".onFilterGlobally"
+					width="15rem"/>
+
+				<m:ToolbarSeparator/>
+
+				<m:MenuButton
+					text="Export"
+					icon="sap-icon://download"
+					tooltip="Export report"
+					buttonMode="Regular">
+
+					<m:menu>
+						<m:Menu>
+							<m:MenuItem
+								text="Export to Excel (.xlsx)"
+								icon="sap-icon://excel-attachment"
+								press=".onExportExcel"/>
+
+							<m:MenuItem
+								text="Export to CSV (.csv)"
+								icon="sap-icon://attachment"
+								press=".onExportCSV"/>
+						</m:Menu>
+					</m:menu>
+				</m:MenuButton>
+
+			</m:OverflowToolbar>
+		</extension>
+
+		<columns>
+
+			<Column sortProperty="MessageType" filterProperty="MessageType">
+				<m:Label text="Message Type"/>
+				<template>
+					<m:ObjectStatus
+						text="{MessageType}"
+						state="{
+							path: 'MessageType',
+							formatter: '.formatMessageTypeState'
+						}"
+						class="boldObjectStatus"/>
+				</template>
+			</Column>
+
+			<Column sortProperty="ObjectId" filterProperty="ObjectId">
+				<m:Label text="Object ID"/>
+				<template>
+					<m:Text text="{ObjectId}" class="boldObjectStatus"/>
+				</template>
+			</Column>
+
+			<Column sortProperty="ObjectIdType" filterProperty="ObjectIdType">
+				<m:Label text="Object ID Type"/>
+				<template>
+					<m:Text text="{ObjectIdType}"/>
+				</template>
+			</Column>
+
+			<Column sortProperty="ObjectStatus" filterProperty="ObjectStatus">
+				<m:Label text="Object Status"/>
+				<template>
+					<m:Text text="{ObjectStatus}"/>
+				</template>
+			</Column>
+
+			<Column sortProperty="System" filterProperty="System">
+				<m:Label text="System"/>
+				<template>
+					<m:Text text="{System}"/>
+				</template>
+			</Column>
+
+			<Column sortProperty="SubObjectId" filterProperty="SubObjectId">
+				<m:Label text="SubObject ID"/>
+				<template>
+					<m:Text text="{SubObjectId}" class="boldObjectStatus"/>
+				</template>
+			</Column>
+
+			<Column sortProperty="MainObjectType" filterProperty="MainObjectType">
+				<m:Label text="SubObject Type"/>
+				<template>
+					<m:Text text="{MainObjectType}"/>
+				</template>
+			</Column>
+
+			<Column sortProperty="Message" filterProperty="Message" width="25rem">
+				<m:Label text="Message"/>
+				<template>
+					<m:HBox alignItems="Center" justifyContent="Start" fitContainer="true">
+						<m:Button
+							visible="{path: 'Message', formatter: '.isMessageLong'}"
+							icon="sap-icon://inspect"
+							type="Transparent"
+							press=".onShowFullMessage"
+							tooltip="View full message"
+							width="2rem"
+							class="messageExpandButton" />
+						<!-- 💬 Actual message text -->
+						<m:Text
+							text="{Message}"
+							wrapping="false"
+							class="truncateMessage" />
+					</m:HBox>
+				</template>
+			</Column>
+		</columns>
+	</Table>
+
+</mvc:View>
